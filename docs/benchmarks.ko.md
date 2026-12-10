@@ -65,6 +65,7 @@ Generation 속도에는 thinking token이 포함됩니다. 768 token 시험은 t
 | llama.cpp, 같은 merged output head | 48.1 tok/s | 17.3초 | 46.8 tok/s | 12초 |
 
 - Strata는 긴 prompt의 첫 token이 약 20% 빨랐고, generation 속도는 사실상 같았습니다.
+- "시작~준비"는 server를 켠 뒤 답할 수 있게 될 때까지의 시간으로, 켤 때 한 번만 듭니다. llama.cpp는 model 파일을 memory에 연결만 하고 필요한 부분을 그때그때 읽습니다(`--load-mode mmap --lazy-mode on`). Strata는 request를 받기 전에 expert cache를 미리 채웁니다(engine log의 시작 6번에서 47~53초).
 - llama.cpp 운영 구성(2 slot, LoRA, 내장 MTP)은 짧은 입력 50.6 tok/s, 장문 첫 token 19.0초, 장문 생성 53.3 tok/s였습니다.
 - Memory: Strata는 phys_footprint 피크 25~28GiB이고 loading 중 시스템 swap이 13.9→22.8GiB까지 올랐습니다. llama.cpp는 model 약 22GB가 파일 매핑(clean)으로 잡혀 swap 변화가 거의 없었습니다. 두 숫자는 계상 방식이 달라 직접 비교할 수 없지만, 다른 app을 많이 띄운 상태에서는 llama.cpp 쪽 부담이 적습니다.
 - Merged output head를 쓰는 두 engine의 output head SHA-256은 같습니다(`c12b8ab3…`). JSON 추출, code 수정, tool 호출 3개 검사는 세 구성 모두 통과했습니다.

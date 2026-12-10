@@ -99,11 +99,11 @@ Everything is one model in memory. The bridges are small local HTTP relays (Pyth
 - **The two cannot run at the same time.** Two copies of the model do not fit in 36 GB of RAM, so each launch script refuses to start while the other engine is serving. Installing both and switching between them is fine: they share the model files.
 - Numbers and measurement conditions are in [docs/benchmarks.md](docs/benchmarks.md). The two final configurations have not yet been compared on the same ARTEX task.
 
-## Measured results
+## Benchmarks
 
-Four measurements behind the defaults. The tables, the conditions and the measurements not shown here are in [docs/benchmarks.md](docs/benchmarks.md). Each was run a few times on one machine, so read them as the size of an effect, not as exact figures; a caveat is printed on every chart.
+Four benchmarks behind the defaults. The tables, the conditions and the measurements not shown here are in [docs/benchmarks.md](docs/benchmarks.md). Each was run a few times on one machine, so read them as the size of an effect, not as exact figures; a caveat is printed on every chart.
 
-**The two engines.** Generation speed is about the same. Strata reaches the first token of a long prompt sooner; llama.cpp starts much faster.
+**The two engines.** Generation speed is about the same, and Strata reaches the first token of a long prompt sooner. The third panel is not speed while answering: it is how long the server takes to start, once per launch. llama.cpp maps the model file and loads it as it is needed, so it is ready in about 10 s. Strata reads its experts into memory before it accepts requests (47–53 s of the 67 s in the engine log of six starts), which is what later lets it answer without touching the disk.
 
 <img src="docs/img/bench-engines.svg" width="560" alt="Bar chart. Generation speed on a short input: llama.cpp 47.3, Strata 46.1 tokens per second. Time to the first token of a 10,926-token prompt: llama.cpp 17.5 s, Strata 13.9 s. Start until ready: llama.cpp 10 s, Strata 67 s.">
 
@@ -120,6 +120,31 @@ Four measurements behind the defaults. The tables, the conditions and the measur
 <img src="docs/img/bench-artex-tuning.svg" width="560" alt="Bar chart. Before and after tuning under real ARTEX use: prompt tokens reused 37.8% and 80.9%; long prompts re-read by more than half, of 176: 117 and 21; total prompt-processing time 2,948 s and 1,773 s.">
 
 The charts are drawn from [bench/charts.json](bench/charts.json) by `python3 bench/make_charts.py`.
+
+## Conversation cache, KV cache and compaction
+
+This is the part of the Strata configuration that matters most for agents, and the reason for the fourth chart above.
+
+A model has to read the whole prompt before it writes anything, and reading is the slow part: roughly a minute for 20K tokens on this setup. What reading produces is the **KV cache**. While it is kept, the part of a conversation that was already read does not have to be read again.
+
+| Name | What it is | Where it lives |
+|---|---|---|
+| KV cache | The computed state of the prompt read so far, for the conversation a slot is working on | In each slot: 2 slots, about 0.85 GB each at 64K context, stored as 8-bit values (`--kv int8`) to fit in memory |
+| Conversation cache | The KV caches of conversations that are waiting, set aside so another conversation can use the slot | RAM first (about 2 GiB for up to 4 conversations, sized by the engine from free memory), then the SSD (`strata-home/data/conversation-spill/`, emptied at restart) |
+
+When a turn ends the engine parks that conversation's KV cache; when its next request arrives the cache is restored into a slot and only the new part of the prompt is read. A line of the engine log shows it: `prompt 25472 tokens = 24789 reused + 683 read`.
+
+**The one value this repository changes** is `conversation_cache_min_free_mib` in [strata/settings.json](strata/settings.json): 512 instead of the engine's 2560. It is the RAM that must stay free for a conversation to be parked. With this model loaded on a 36 GB Mac about 2 GiB is free, so at 2560 nothing was ever parked, and two alternating conversations each re-read their prompt from the start on every turn. At 512, prompt reuse under real ARTEX use went from 38% to 81%. To change it, put the key in `config/strata.local.json`, run `./strata/install.sh --step config` and restart.
+
+**Compaction works against the cache.** A KV cache can be reused only for the part of the prompt that is identical from its first token. When a client compacts, it replaces the conversation so far with a summary; the prompt now differs near its beginning, and the next request is read again from that point on.
+
+- **Between compactions** each turn reads only what was added, usually a few hundred tokens.
+- **At a compaction** you pay for writing the summary and then for one re-read of the shortened prompt. In the engine log, requests that followed a 46K–47K prompt with a 19K–21K one reused nothing and took 54–57 s to read. They were picked out by the drop in prompt size; the log does not name compactions.
+- **Where the threshold is.** With the profile from this repository Codex compacts at 49,152 tokens (`model_auto_compact_token_limit`, 75% of the 64K context). ARTEX compacts by its own profile setting.
+- **The trade-off.** A lower threshold means more compactions and more re-reads; a higher one means fewer, with prompts closer to the 64K limit.
+- **The same thing happens** when a new session starts, and when Codex's tool search changes the tool list, which sits at the front of the prompt.
+
+The llama.cpp configuration also stores KV as 8-bit values (`QWEN4_KV_TYPE=q8_0`) and keeps a prompt cache in RAM (`QWEN4_CACHE_RAM`); it has no SSD tier.
 
 ## Requirements
 

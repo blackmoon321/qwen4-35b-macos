@@ -132,7 +132,7 @@
           ]
         },
         {
-          "label": "Start until ready to answer, seconds",
+          "label": "Server start-up: from launch until ready to answer, seconds",
           "max": 80,
           "rows": [
             {"label": "llama.cpp", "bars": [{"series": "s1", "value": 10, "source": "| 10 s |"}]},

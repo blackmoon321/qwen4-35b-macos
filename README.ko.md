@@ -99,11 +99,11 @@ Memory에 올라가는 model은 하나입니다. Bridge는 작은 local HTTP 중
 - **둘을 동시에 띄울 수는 없습니다.** RAM 36GB에 model 두 개가 들어가지 않아, 한쪽이 켜져 있으면 다른 쪽 launch script가 시작을 거부합니다. 둘 다 설치해 두고 번갈아 쓰는 것은 됩니다(model 파일을 공유).
 - 숫자와 측정 조건은 [docs/benchmarks.ko.md](docs/benchmarks.ko.md)에 있습니다. 최종 설정끼리 같은 ARTEX task로 비교한 기록은 아직 없습니다.
 
-## 측정 결과
+## Benchmark
 
-기본값을 정한 근거가 된 측정 네 가지입니다. 표, 측정 조건, 여기에 싣지 않은 측정은 [docs/benchmarks.ko.md](docs/benchmarks.ko.md)에 있습니다. 한 대의 장비에서 몇 번씩만 돌린 결과이므로 정확한 수치가 아니라 효과의 크기로 읽어 주세요. 그래프마다 주의 사항이 적혀 있습니다.
+기본값을 정한 근거가 된 benchmark 네 가지입니다. 표, 측정 조건, 여기에 싣지 않은 측정은 [docs/benchmarks.ko.md](docs/benchmarks.ko.md)에 있습니다. 한 대의 장비에서 몇 번씩만 돌린 결과이므로 정확한 수치가 아니라 효과의 크기로 읽어 주세요. 그래프마다 주의 사항이 적혀 있습니다.
 
-**두 engine.** Generation 속도는 거의 같습니다. 긴 prompt의 첫 token은 Strata가 더 빨리 나오고, 시작은 llama.cpp가 훨씬 빠릅니다.
+**두 engine.** Generation 속도는 거의 같고, 긴 prompt의 첫 token은 Strata가 더 빨리 나옵니다. 세 번째 항목은 답하는 속도가 아니라 server를 켤 때 한 번 걸리는 시작 시간입니다. llama.cpp는 model 파일을 memory에 연결만 해 두고 필요한 부분을 그때그때 읽어서 약 10초면 준비됩니다. Strata는 request를 받기 전에 expert를 memory로 먼저 읽어 들입니다(engine log의 시작 6번에서 67초 중 47~53초). 그 대신 이후에는 disk를 읽지 않고 답합니다.
 
 <img src="docs/img/bench-engines.svg" width="560" alt="Bar chart. Generation speed on a short input: llama.cpp 47.3, Strata 46.1 tokens per second. Time to the first token of a 10,926-token prompt: llama.cpp 17.5 s, Strata 13.9 s. Start until ready: llama.cpp 10 s, Strata 67 s.">
 
@@ -120,6 +120,31 @@ Memory에 올라가는 model은 하나입니다. Bridge는 작은 local HTTP 중
 <img src="docs/img/bench-artex-tuning.svg" width="560" alt="Bar chart. Before and after tuning under real ARTEX use: prompt tokens reused 37.8% and 80.9%; long prompts re-read by more than half, of 176: 117 and 21; total prompt-processing time 2,948 s and 1,773 s.">
 
 그래프는 [bench/charts.json](bench/charts.json)의 숫자로 `python3 bench/make_charts.py`가 그립니다.
+
+## Conversation cache, KV cache, compaction
+
+Strata 구성에서 agent 작업에 가장 큰 영향을 주는 부분이고, 위 네 번째 그래프의 배경입니다.
+
+Model은 무언가를 쓰기 전에 prompt 전체를 먼저 읽어야 하고, 이 읽기가 느립니다. 이 구성에서는 20K token에 대략 1분입니다. 읽으면서 만들어지는 계산 결과가 **KV cache**입니다. 이것이 남아 있으면 이미 읽은 부분은 다시 읽지 않아도 됩니다.
+
+| 이름 | 무엇인가 | 어디에 있나 |
+|---|---|---|
+| KV cache | Slot이 지금 처리 중인 대화에 대해, 지금까지 읽은 prompt의 계산 상태 | 각 slot 안. Slot 2개, 64K context에서 slot당 약 0.85GB. Memory에 맞추려고 8-bit로 저장(`--kv int8`) |
+| Conversation cache | 쉬고 있는 대화의 KV cache를 떼어 보관해 두는 곳. 그동안 slot은 다른 대화가 씁니다 | 먼저 RAM(약 2GiB, 대화 4개까지. Engine이 남은 memory를 보고 크기를 정함), 그다음 SSD(`strata-home/data/conversation-spill/`, 재시작하면 비워짐) |
+
+한 turn이 끝나면 engine이 그 대화의 KV cache를 보관(park)하고, 그 대화의 다음 request가 오면 slot으로 되돌려(restore) prompt에서 새로 붙은 부분만 읽습니다. Engine log에는 이렇게 찍힙니다: `prompt 25472 tokens = 24789 reused + 683 read`.
+
+**이 repository가 바꾼 값은 하나입니다.** [strata/settings.json](strata/settings.json)의 `conversation_cache_min_free_mib`를 engine 기본값 2560 대신 512로 두었습니다. 대화를 보관하려면 RAM이 최소 이만큼 남아 있어야 한다는 값입니다. RAM 36GB인 Mac에 이 model을 올리면 약 2GiB가 남으므로, 2560에서는 한 번도 보관되지 않았고 번갈아 들어오는 두 대화가 turn마다 prompt를 처음부터 다시 읽었습니다. 512로 낮춘 뒤 실제 ARTEX 사용에서 prompt 재사용이 38%에서 81%로 올랐습니다. 바꾸려면 `config/strata.local.json`에 이 key를 넣고 `./strata/install.sh --step config`를 실행한 뒤 재시작합니다.
+
+**Compaction은 cache와 반대로 작용합니다.** KV cache는 prompt의 첫 token부터 똑같은 부분까지만 재사용할 수 있습니다. Client가 compaction을 하면 지금까지의 대화가 요약문으로 바뀌므로 prompt가 앞부분부터 달라지고, 다음 request는 달라진 지점부터 다시 읽게 됩니다.
+
+- **Compaction과 compaction 사이:** Turn마다 새로 붙은 부분만 읽습니다. 보통 수백 token입니다.
+- **Compaction할 때:** 요약문을 쓰는 시간이 들고, 짧아진 prompt를 한 번 다시 읽습니다. Engine log에서 46K~47K prompt 뒤에 19K~21K prompt가 온 request는 재사용이 0이었고 읽는 데 54~57초 걸렸습니다. Prompt 크기가 줄어든 것으로 골라낸 것이고, log가 compaction이라고 표시하지는 않습니다.
+- **기준이 어디인가:** 이 repository의 profile에서 Codex는 49,152 token에 compaction합니다(`model_auto_compact_token_limit`, 64K context의 75%). ARTEX는 자체 profile 설정을 따릅니다.
+- **득실:** 기준을 낮추면 compaction이 잦아져 다시 읽는 일이 늘고, 높이면 횟수는 줄지만 prompt가 64K 한도에 가까워집니다.
+- **같은 일이 일어나는 경우:** 새 session을 시작할 때, 그리고 Codex의 tool search로 prompt 맨 앞의 tool 목록이 바뀔 때입니다.
+
+llama.cpp 구성도 KV를 8-bit로 저장하고(`QWEN4_KV_TYPE=q8_0`) RAM에 prompt cache를 둡니다(`QWEN4_CACHE_RAM`). SSD 단계는 없습니다.
 
 ## 요구 사양
 

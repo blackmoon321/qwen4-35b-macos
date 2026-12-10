@@ -65,6 +65,7 @@ Medians of 3 runs with a short 79-token input and 2 runs with a long 10,926-toke
 | llama.cpp, the same merged output head | 48.1 tok/s | 17.3 s | 46.8 tok/s | 12 s |
 
 - Strata reached the first token of a long prompt about 20% sooner; generation speed was effectively the same.
+- "Start to ready" is the time from launching the server until it answers, paid once per launch. llama.cpp maps the model file and loads it lazily (`--load-mode mmap --lazy-mode on`). Strata pre-fills its expert cache before it accepts requests: 47–53 s in the engine log of six starts.
 - The llama.cpp production configuration (2 slots, LoRA, built-in MTP) gave 50.6 tok/s on the short input, 19.0 s to the first token of the long input, and 53.3 tok/s generating on the long input.
 - Memory: Strata peaked at 25–28 GiB phys_footprint, and system swap rose from 13.9 to 22.8 GiB while it loaded. With llama.cpp about 22 GB of the model is file-mapped (clean) and swap hardly changed. The two figures are accounted differently and cannot be compared directly, but with many other apps open llama.cpp is the lighter load.
 - The output head of the two merged configurations has the same SHA-256 (`c12b8ab3…`). All three configurations passed three checks: JSON extraction, a code fix, and a tool call.
