@@ -19,6 +19,44 @@ cd qwen4-35b-macos
 ./strata/install.sh && ./strata/launch.sh
 ```
 
+## AI agent에게 맡기기
+
+명령을 직접 실행하지 않아도 됩니다. 아래 문장 중 하나를 coding agent(Codex, Claude Code, opencode, Cursor 등)에게 주면 나머지는 agent가 합니다. Repository에 들어 있는 [AGENTS.md](AGENTS.md)가 agent에게 무엇을 확인하고, 어떤 명령을 실행하고, 35GB download와 model loading을 어떻게 기다리고, 무엇을 먼저 물어봐야 하는지 알려 줍니다.
+
+Strata로 설치하고 실행:
+
+```text
+https://github.com/blackmoon321/qwen4-35b-macos 를 clone한 뒤, AGENTS.md를 따라 Strata 기반으로 설치하고 실행해 줘.
+```
+
+llama.cpp로 설치하고 실행:
+
+```text
+https://github.com/blackmoon321/qwen4-35b-macos 를 clone한 뒤, AGENTS.md를 따라 llama.cpp 기반으로 설치하고 실행해 줘.
+```
+
+Codex에서 local model 쓰기:
+
+```text
+qwen4-35b-macos 폴더에서 AGENTS.md를 따라 local model용 Codex profile을 설치해 줘.
+```
+
+상태 확인:
+
+```text
+qwen4-35b-macos 폴더에서 설치 상태와 server가 떠 있는지 알려 줘. 아무것도 바꾸지 마.
+```
+
+Server 시작과 연결 값 확인:
+
+```text
+qwen4-35b-macos 폴더에서 Strata server를 시작하고, Codex와 ARTEX 연결 값을 알려 줘.
+```
+
+- 첫 설치는 다른 model로 도는 agent가 해야 합니다. Local model이 아직 없기 때문입니다. Local model로 도는 agent에게 자기가 쓰고 있는 server를 끄거나 재시작하라고 시키지는 마세요.
+- Agent는 download를 시작하기 전과 Codex profile을 `~/.codex/`에 쓰기 전에 물어봅니다. 그 밖의 것은 모두 repository 폴더 안에서 끝납니다.
+- Codex와 opencode는 `AGENTS.md`를 알아서 읽습니다. 그렇지 않은 agent에게는 요청에 "AGENTS.md를 따라"를 넣어 주세요.
+
 ## 어떤 방식인가
 
 ```text
@@ -270,6 +308,7 @@ manifests/    받을 파일과 만들어질 파일의 고정 revision·SHA-256
 bench/        Benchmark: speed, cache, reasoning effort
 docs/         상세 문서
 tests/        Model 없이 도는 test
+AGENTS.md     설치·실행·연결을 맡은 AI agent가 읽는 안내
 ```
 
 설치하면 생기는 `models/`, `bin/`, `downloads/`, `logs/`, `results/`, `strata-home/`은 commit되지 않습니다. Model weight, binary, log, 대화, 인증 정보는 repository에 포함하지 않습니다.

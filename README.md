@@ -19,6 +19,44 @@ cd qwen4-35b-macos
 ./strata/install.sh && ./strata/launch.sh
 ```
 
+## Let an AI agent do it
+
+You do not have to run the commands yourself. Give one of the sentences below to a coding agent (Codex, Claude Code, opencode, Cursor and the like) and it does the rest: the repository carries an [AGENTS.md](AGENTS.md) that tells the agent what to check, which commands to run, how to wait for the 35 GB download and the model load, and what to ask you first.
+
+Install and start, with Strata:
+
+```text
+Clone https://github.com/blackmoon321/qwen4-35b-macos, then install and start it with Strata, following its AGENTS.md.
+```
+
+Install and start, with llama.cpp:
+
+```text
+Clone https://github.com/blackmoon321/qwen4-35b-macos, then install and start it with llama.cpp, following its AGENTS.md.
+```
+
+Use the local model from Codex:
+
+```text
+In the qwen4-35b-macos folder, install the Codex profile for the local model, following AGENTS.md.
+```
+
+Check the state:
+
+```text
+In the qwen4-35b-macos folder, tell me the install state and whether the server is running. Change nothing.
+```
+
+Start the server and get the connection values:
+
+```text
+In the qwen4-35b-macos folder, start the Strata server and give me the Codex and ARTEX connection values.
+```
+
+- The first install has to be done by an agent that runs on some other model, since the local one is not there yet. Do not have an agent that runs on the local model stop or restart the server it is talking to.
+- The agent asks before it starts the download and before it writes the Codex profile to `~/.codex/`. Everything else stays inside the repository folder.
+- Codex and opencode read `AGENTS.md` by themselves. For an agent that does not, keep the words "following AGENTS.md" in the request.
+
 ## How it works
 
 ```text
@@ -270,6 +308,7 @@ manifests/    pinned revisions and SHA-256 of downloaded and produced files
 bench/        benchmarks: speed, cache, reasoning effort
 docs/         detailed documentation
 tests/        tests that run without the model
+AGENTS.md     instructions for an AI agent asked to install, start or connect this project
 ```
 
 The folders created by installing (`models/`, `bin/`, `downloads/`, `logs/`, `results/`, `strata-home/`) are not committed. Model weights, binaries, logs, conversations and credentials are never part of the repository.
