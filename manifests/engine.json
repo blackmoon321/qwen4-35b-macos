@@ -1,0 +1,10 @@
+{
+  "repo": "ggml-org/llama.cpp",
+  "version": "b12987",
+  "asset": "llama-b12987-bin-macos-arm64.tar.gz",
+  "url": "https://github.com/ggml-org/llama.cpp/releases/download/b12987/llama-b12987-bin-macos-arm64.tar.gz",
+  "size": 17067362,
+  "sha256": "1a5d6e576d70417460cc25a3a9547c28e2d1d618580f33582892dde842d1d63a",
+  "binary": "bin/llama-b12987/llama-server",
+  "binary_sha256": "4f93ed7028b726f0df2db407d81621d939c7afff92625abd48ae1bba8f74bed6"
+}

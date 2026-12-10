@@ -1,0 +1,10 @@
+[
+  {
+    "repo": "LPFchan/Qwen4-35B-A3B-Multilingual-Fix-LoRA",
+    "revision": "749eb22b014dee9a6f5a0cbf900ad28f3ecc3457",
+    "size": 18527744,
+    "sha256": "07c52edfee69cc9b1bfadab5ed9a1ec11a4286dc312ef7392f7068256bbe8320",
+    "name": "qwen4-35b-a3b-multilingual-fix.gguf",
+    "destination": "qwen4-multilingual-fix.gguf"
+  }
+]

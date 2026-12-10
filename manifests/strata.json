@@ -1,0 +1,76 @@
+{
+  "release": {
+    "repo": "Niko1221/Strata",
+    "tag": "v0.2.28",
+    "feed": "https://github.com/Niko1221/Strata/releases/download/v0.2.28",
+    "installer": {
+      "name": "install.sh",
+      "size": 12331,
+      "sha256": "d67f9fb21904dad2f19909452e67b79ba7f0fc93454b9447c3a02b91fc0002e4"
+    },
+    "control_version": "0.1.75.2",
+    "control_archive": {
+      "name": "strata-control-0.1.75.2-macos-arm64.tar.gz",
+      "size": 43710616,
+      "sha256": "a324198c05f061f955b3f62283e97d9f6104f45b159064bf8d90e4f53d4488bb"
+    },
+    "engine_version": "0.1.75.1",
+    "engine_dir": "0.1.75.1-macos-arm64-metal",
+    "engine_archive": {
+      "name": "strata-q4-lite-0.1.75.1-macos-arm64-metal.tar.gz",
+      "size": 2891320,
+      "sha256": "0a77ed0f35b95f894ae6e4d8a1249e34735eed6c156f7875ed823fb60764696f"
+    },
+    "engine_binary_sha256": "e0707b8decdbcff7fe4f8b053ed5c017588c174764dcbebb5f350615352982a3"
+  },
+  "prepare": {
+    "family": "qwen4-35b-a3b",
+    "base_model": "UD-Q4_K_XL",
+    "custom_label": "Tyne-Q4_K_M",
+    "base_config": "strata-qwen4-35b-a3b-custom-tyne-q4-k-m.json",
+    "trunk": "trunk40.gguf",
+    "trunk_size": 23070449024,
+    "trunk_sha256": "9cb302d7d9f217b597d9586830db2451a51a411ffe9147353f0e4d4a9f829490",
+    "base_head_sha256": "c0bd8d532ca57258b513c9319e69cbdb4e0c712213e18c830cceca0ce0b3d29b",
+    "expert_profile_sha256": "2d2b771dcf90d3a9d56b0ebb4180717eade94adbf4392308dfe90782040a292c"
+  },
+  "merge": {
+    "adapter": "qwen4-multilingual-fix.gguf",
+    "target": "output.weight",
+    "rank": 37,
+    "scale": 1,
+    "threads": 8,
+    "merged_dir": "tyne-multilingual-merged",
+    "merged_trunk": "trunk40-multilingual-q8-head.gguf",
+    "merged_trunk_sha256": "d5c1f7e809c565a658dbcd81bff569e6c8973518503a21cbf1eca10cf4d28107",
+    "head_f16_sha256": "38dd87a72a1fc504ff884a3fba8f9ee74c1bb611ca016a44f2e4d0c7e0feb614",
+    "head_q8_sha256": "c12b8ab32cdd01544287ce5b7da7622eb211eb0f1530a10f91223c8dc72419fc",
+    "pack": "tyne-multilingual-q8-head",
+    "pack_sha256": {
+      "index.txt": "7d65b8b7ba9e6ed5586beb4d30aeca312e1f4be4394a5b36520709aeecb38a10",
+      "conversions.json": "7f837423775bc628464dd9ed8bf960176658c77b828fc5509636c043226f9d0d",
+      "native_experts.txt": "37d8d5e9b1a3a9b9fd7d1311388530275339f3ca97de1d9c2db987f7241d848d",
+      "dense.bin": "71e4a0fc7fde6f11a8a6bc6162ee2441d99653e53e2c2edc6b2f4a54678ad55f",
+      "tokenizer/chat_template.jinja": "fa5c7fb06ab489f810663114f507c0473460162d89721c3b6b85081a1b65da4f",
+      "tokenizer/merges.txt": "4ba698529766c7a2f5052083ea10cdf2485577f5237a332ee291054eb11e3332",
+      "tokenizer/token_type.json": "4b6efcb1612066847b5ad7522d44908d311484f022bd521f470daa621c29db36",
+      "tokenizer/tokenizer.json": "c931255288f4b36a41a5dab6e5d764c139fd9b69e29711c6cef1839369b986d2",
+      "tokenizer/vocab.json": "4ba64f0332abcfb0b600b7df1537d1e836e68009d5fb7cdb77339738dc6365c4"
+    }
+  },
+  "mtp": {
+    "repo": "strata-engine/Qwen4-35B-A3B-Strata",
+    "revision": "be0314cb8e869650794a139c336a62af475ec561",
+    "name": "Qwen4-35B-A3B-MTP.strata",
+    "size": 375226368,
+    "sha256": "a88c15d27b271bb379ff03755c49bea761d5c17ec55ddb0b3ef36e1a3eebcbc2",
+    "gguf": "mtp-q2_0.gguf",
+    "gguf_size": 106840064,
+    "draft_vocab_sha256": "b1e1d3a7a9e4bf862dcd5923ce661fb59bbd07907e594df5cf86a62ac235cb91"
+  },
+  "serve": {
+    "model_name": "qwen4-35b-a3b-tyne-kor-multilingual",
+    "display_name": "Tyne-kor Q4_K_M + Multilingual Fix v3.1 (merged Q8 head)",
+    "config": "strata-tyne-multilingual.json"
+  }
+}

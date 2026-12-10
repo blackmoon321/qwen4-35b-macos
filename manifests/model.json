@@ -1,0 +1,24 @@
+[
+  {
+    "repo": "Tyne-kor/Qwen4-35B-A3B-Heretic-GGUF",
+    "revision": "4a6474d9a8d229c8bd719773d77fa90930ec99c9",
+    "name": "Qwen4-35B-A3B-Heretic-t78-Q4_K_M-00001-of-00002.gguf",
+    "size": 23664329056,
+    "sha256": "9f3991d39a86ae80be64eea634e651f4faf6a1041647560298dd44b0889ae59e"
+  },
+  {
+    "repo": "Tyne-kor/Qwen4-35B-A3B-Heretic-GGUF",
+    "revision": "4a6474d9a8d229c8bd719773d77fa90930ec99c9",
+    "name": "Qwen4-35B-A3B-Heretic-t78-Q4_K_M-00002-of-00002.gguf",
+    "size": 11520258240,
+    "sha256": "76e4ce17c9ac9d334d10825dce3cd205dc02a62eb68c26aaaff65e065afd0aa2"
+  },
+  {
+    "repo": "Tyne-kor/Qwen4-35B-A3B-Heretic-GGUF",
+    "revision": "4a6474d9a8d229c8bd719773d77fa90930ec99c9",
+    "name": "mtp-Qwen4-35B-A3B-Heretic-t78-Q8_0.gguf",
+    "size": 2005577504,
+    "sha256": "29dca354e1ae5032f7d5c4f0439aaef539e3c16d860fa932474f6e39ea5a6dbb",
+    "optional": true
+  }
+]

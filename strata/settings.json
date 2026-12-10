@@ -1,0 +1,16 @@
+{
+  "host": "127.0.0.1",
+  "port": 18086,
+  "bridge_port": 18091,
+  "codex_port": 18090,
+  "context": 65536,
+  "slots": 2,
+  "mtp": true,
+  "mtp_spec": 3,
+  "thinking": "on",
+  "reasoning_effort": "low",
+  "reasoning_effort_cap": "low",
+  "conversation_cache_min_free_mib": 512,
+  "vram_reserve_mib": 512,
+  "undeclared_tool_calls": "call"
+}

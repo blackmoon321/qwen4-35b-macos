@@ -1,0 +1,55 @@
+{
+ "tools": [
+  {
+   "key": "graph_overview",
+   "description": "Distilled exploration situation from the exploration-link graph: asset counts, sites without endpoints, frontier, findings, and hints (strategic guidance from the human or main agent that must be considered when generating intents). Call this first when planning.",
+   "schema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "key": "record_fact",
+   "description": "Write an exploration 【fact/conclusion】 into the exploration graph and connect it to the intent that produced it (intent_id). Use this for exploration results, including 【positive conclusions】 such as fingerprinting/enumeration and 【negative conclusions】 such as 'port closed', 'parameter not injectable', or 'no login entry found'.\n⚠️Aggregate multiple observations from one exploration into 【one fact】 instead of splitting them. Whenever observations can be represented as one fact, do so: summary is one sentence summarizing the conclusion, and detail contains the related details and may include multiple concrete items. Example: a fingerprinting intent should produce one fact such as {summary:'Identified the technology stack and response characteristics of site X', detail:'nginx 1.25 / Vue3 / 200 / title=.. / body_len=..'}, rather than separate facts for status code, fingerprint, and title. An intent normally produces only one fact; excessive splitting causes unbounded graph growth.\n★Use the facts array to write multiple 【distinct】 conclusions in one call. Each item may omit intent_id and will then use the top-level intent_id. The returned ids array has the same length and order as facts.\n⚠️Write only conclusions you 【actually observed】 in tool output; do not invent them. evidence and confidence prevent inaccurate conclusions from contaminating the graph:\n  · evidence is 【one concise line】 of key evidence: the command plus the one or two output lines that best prove the conclusion. Keep it brief—detail already contains the supporting detail, so do not paste a large output block here.\n  · confidence is observed (seen directly in output) or inferred (inferred from observed behavior).\n  · For **negative conclusions** such as not injectable, port closed, or no entry found, record only the observation plus a tentative interpretation. State what you actually saw; the planner decides whether to abandon the direction using the global situation. Always provide evidence. Mark it inferred when methods were not exhausted or evidence is weak, including a single probe or something that merely appears likely; mark it observed only when checks were exhausted and the result was directly observed. Write narrative fields in English while preserving literal evidence exactly.",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "facts": {
+      "type": "array",
+      "items": {
+       "type": "object"
+      },
+      "description": "Use when there are multiple distinct conclusions. Each fact uses the same fields as the top-level form below: summary, detail, evidence, confidence, intent_id, and asset_ids. If intent_id is omitted, the top-level intent_id is used. The returned ids array has the same length and order."
+     },
+     "detail": {
+      "type": "string",
+      "description": "English details for this fact; include all related observations from this exploration"
+     },
+     "summary": {
+      "type": "string",
+      "description": "One English sentence summarizing this exploration conclusion and its detail"
+     },
+     "evidence": {
+      "type": "string",
+      "description": "One concise line of key evidence: command plus the one or two output lines that best prove the conclusion. Do not paste a large output block; place details in detail. Preserve literal output exactly."
+     },
+     "asset_ids": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      },
+      "description": "Optional related asset IDs (zero, one, or many): the assets involved in this fact"
+     },
+     "intent_id": {
+      "type": "integer",
+      "description": "ID of the intent that produced this fact; in batch mode, the default for each item"
+     },
+     "confidence": {
+      "type": "string",
+      "description": "observed (seen directly in output) or inferred (inferred from behavior). Label negative conclusions honestly."
+     }
+    }
+   }
+  }
+ ]
+}

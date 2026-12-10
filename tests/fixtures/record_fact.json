@@ -1,0 +1,44 @@
+{
+  "type": "function",
+  "name": "record_fact",
+  "description": "Record structured observations associated with an assigned intent.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "facts": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        },
+        "description": "Use when there are multiple distinct conclusions. Each fact uses the same fields as the top-level form below: summary, detail, evidence, confidence, intent_id, and asset_ids. If intent_id is omitted, the top-level intent_id is used. The returned ids array has the same length and order."
+      },
+      "detail": {
+        "type": "string",
+        "description": "English details for this fact; include all related observations from this exploration"
+      },
+      "summary": {
+        "type": "string",
+        "description": "One English sentence summarizing this exploration conclusion and its detail"
+      },
+      "evidence": {
+        "type": "string",
+        "description": "One concise line of key evidence: command plus the one or two output lines that best prove the conclusion. Do not paste a large output block; place details in detail. Preserve literal output exactly."
+      },
+      "asset_ids": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        },
+        "description": "Optional related asset IDs (zero, one, or many): the assets involved in this fact"
+      },
+      "intent_id": {
+        "type": "integer",
+        "description": "ID of the intent that produced this fact; in batch mode, the default for each item"
+      },
+      "confidence": {
+        "type": "string",
+        "description": "observed (seen directly in output) or inferred (inferred from behavior). Label negative conclusions honestly."
+      }
+    }
+  }
+}
