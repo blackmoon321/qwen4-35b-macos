@@ -99,6 +99,28 @@ Memory에 올라가는 model은 하나입니다. Bridge는 작은 local HTTP 중
 - **둘을 동시에 띄울 수는 없습니다.** RAM 36GB에 model 두 개가 들어가지 않아, 한쪽이 켜져 있으면 다른 쪽 launch script가 시작을 거부합니다. 둘 다 설치해 두고 번갈아 쓰는 것은 됩니다(model 파일을 공유).
 - 숫자와 측정 조건은 [docs/benchmarks.ko.md](docs/benchmarks.ko.md)에 있습니다. 최종 설정끼리 같은 ARTEX task로 비교한 기록은 아직 없습니다.
 
+## 측정 결과
+
+기본값을 정한 근거가 된 측정 네 가지입니다. 표, 측정 조건, 여기에 싣지 않은 측정은 [docs/benchmarks.ko.md](docs/benchmarks.ko.md)에 있습니다. 한 대의 장비에서 몇 번씩만 돌린 결과이므로 정확한 수치가 아니라 효과의 크기로 읽어 주세요. 그래프마다 주의 사항이 적혀 있습니다.
+
+**두 engine.** Generation 속도는 거의 같습니다. 긴 prompt의 첫 token은 Strata가 더 빨리 나오고, 시작은 llama.cpp가 훨씬 빠릅니다.
+
+<img src="docs/img/bench-engines.svg" width="560" alt="Bar chart. Generation speed on a short input: llama.cpp 47.3, Strata 46.1 tokens per second. Time to the first token of a 10,926-token prompt: llama.cpp 17.5 s, Strata 13.9 s. Start until ready: llama.cpp 10 s, Strata 67 s.">
+
+**Reasoning effort.** `low`는 `high`와 같은 수준으로 check를 통과하면서 시간은 절반 정도였습니다. Reasoning을 끄면 가장 빠르지만 틀리는 경우가 훨씬 많았습니다.
+
+<img src="docs/img/bench-reasoning-effort.svg" width="560" alt="Bar chart. Code-analysis checks passed of 88: low 87, high 85, off 65. Mean time per task: low 19.2 s, high 33.9 s, off 7.5 s.">
+
+**MTP drafting.** MTP를 켜면 세 prompt 모두 generation 속도가 올랐고, code에서 가장 많이 올랐습니다.
+
+<img src="docs/img/bench-mtp.svg" width="560" alt="Bar chart. Generation speed in tokens per second with MTP off and on: Korean explanation 41.2 and 47.3, Python code 44.7 and 59.6, English explanation 44.7 and 49.9.">
+
+**실제 ARTEX 사용에서의 Strata conversation cache와 slot.** 이 repository의 기본값이 된 튜닝 뒤에는 prompt token 대부분을 cache에서 재사용했고, prompt 처리 시간이 약 40% 줄었습니다.
+
+<img src="docs/img/bench-artex-tuning.svg" width="560" alt="Bar chart. Before and after tuning under real ARTEX use: prompt tokens reused 37.8% and 80.9%; long prompts re-read by more than half, of 176: 117 and 21; total prompt-processing time 2,948 s and 1,773 s.">
+
+그래프는 [bench/charts.json](bench/charts.json)의 숫자로 `python3 bench/make_charts.py`가 그립니다.
+
 ## 요구 사양
 
 | 항목 | 조건 |
@@ -305,7 +327,7 @@ strata/codex/ Codex profile, model catalog, tool bridge
 compat/       두 구성이 함께 쓰는 ARTEX bridge (compatibility proxy)
 config/       기본 설정과 개인 설정 예시
 manifests/    받을 파일과 만들어질 파일의 고정 revision·SHA-256
-bench/        Benchmark: speed, cache, reasoning effort
+bench/        Benchmark: speed, cache, reasoning effort. 그래프 data와 docs/img/를 그리는 script
 docs/         상세 문서
 tests/        Model 없이 도는 test
 AGENTS.md     설치·실행·연결을 맡은 AI agent가 읽는 안내

@@ -54,6 +54,8 @@ Measured on the same machine (M3-series Mac, 36 GB RAM) with other apps open (12
 
 ## Engine comparison (LoRA applied, MTP off, 1 slot, 64K, low)
 
+<img src="img/bench-engines.svg" width="560" alt="Bar chart. Generation speed on a short input: llama.cpp 47.3, Strata 46.1 tokens per second. Time to the first token of a 10,926-token prompt: llama.cpp 17.5 s, Strata 13.9 s. Start until ready: llama.cpp 10 s, Strata 67 s.">
+
 Medians of 3 runs with a short 79-token input and 2 runs with a long 10,926-token input. Output fixed at 384 tokens, temperature 0, no prompt-cache reuse.
 
 | Configuration | Short input, generation | Long input, first token | Long input, generation | Start to ready |
@@ -68,6 +70,8 @@ Medians of 3 runs with a short 79-token input and 2 runs with a long 10,926-toke
 - The output head of the two merged configurations has the same SHA-256 (`c12b8ab3…`). All three configurations passed three checks: JSON extraction, a code fix, and a tool call.
 
 ## Strata MTP (1 slot, 3 prompts × 500 tokens, temperature 0)
+
+<img src="img/bench-mtp.svg" width="560" alt="Bar chart. Generation speed in tokens per second with MTP off and on: Korean explanation 41.2 and 47.3, Python code 44.7 and 59.6, English explanation 44.7 and 49.9.">
 
 | Prompt | MTP off | MTP on (2 runs) |
 |---|---|---|
@@ -97,6 +101,8 @@ MTP drafting does not run while both slots are generating. With 2 slots the engi
 
 ## Strata under real ARTEX use (aggregated from the engine log)
 
+<img src="img/bench-artex-tuning.svg" width="560" alt="Bar chart. Before and after tuning under real ARTEX use: prompt tokens reused 37.8% and 80.9%; long prompts re-read by more than half, of 176: 117 and 21; total prompt-processing time 2,948 s and 1,773 s.">
+
 | | Morning: 1 slot, MTP off, cache floor 2560 | Afternoon: 2 slots, MTP on, cache floor 512 |
 |---|---|---|
 | Requests / total prompt tokens | 197 / 3.45M | 217 / 3.45M |
@@ -111,6 +117,8 @@ MTP drafting does not run while both slots are generating. With 2 slots the engi
 - There is no record of a real ARTEX task with 1 slot after the cache was fixed.
 
 ## Reasoning effort low / high / off (Strata, `bench/eval_effort.py`)
+
+<img src="img/bench-reasoning-effort.svg" width="560" alt="Bar chart. Code-analysis checks passed of 88: low 87, high 85, off 65. Mean time per task: low 19.2 s, high 33.9 s, off 7.5 s.">
 
 Four code-analysis tasks and three tool tasks, twice per effort level (42 runs in all). Temperature 0.2, seeds 813/814, 4096 output tokens per request. The expected answers were computed beforehand by executing the code.
 

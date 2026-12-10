@@ -430,6 +430,22 @@ class BenchAndCodexTests(unittest.TestCase):
         self.assertIn(hashlib.sha256(prompt.encode()).hexdigest(), notice)     # a changed prompt needs a changed notice
         self.assertIn('Apache License', (ROOT/'licenses/Apache-2.0.txt').read_text()[:400])
 
+    def test_charts_are_current_and_their_numbers_are_in_the_benchmark_tables(self):
+        check = subprocess.run([sys.executable, str(ROOT/'bench/make_charts.py'), '--check'], capture_output=True, text=True)
+        self.assertEqual(check.returncode, 0, check.stdout + check.stderr)       # docs/img matches bench/charts.json
+        tables = (ROOT/'docs/benchmarks.md').read_text()
+        charts = json.loads((ROOT/'bench/charts.json').read_text())['charts']
+        bars = [bar for chart in charts for panel in chart['panels'] for row in panel['rows'] for bar in row['bars']]
+        self.assertEqual(len(bars), 24)
+        for bar in bars:
+            self.assertIn(bar['source'], tables)                                  # every plotted number is in the table view
+            for value in bar.get('mean_of', [bar.get('value')]):
+                self.assertIn(f'{value:,}', bar['source'].replace(' /', ''))       # and is the number that text shows
+        for doc in ('README.md', 'README.ko.md', 'docs/benchmarks.md', 'docs/benchmarks.ko.md'):
+            text = (ROOT/doc).read_text()
+            for chart in charts:
+                self.assertIn(chart['file'], text, doc)
+
     def test_effort_cases_grade_against_executed_code(self):
         import effort_cases as cases
         buggy = cases.run_tests(cases.BUGGY)

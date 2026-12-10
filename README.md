@@ -99,6 +99,28 @@ Everything is one model in memory. The bridges are small local HTTP relays (Pyth
 - **The two cannot run at the same time.** Two copies of the model do not fit in 36 GB of RAM, so each launch script refuses to start while the other engine is serving. Installing both and switching between them is fine: they share the model files.
 - Numbers and measurement conditions are in [docs/benchmarks.md](docs/benchmarks.md). The two final configurations have not yet been compared on the same ARTEX task.
 
+## Measured results
+
+Four measurements behind the defaults. The tables, the conditions and the measurements not shown here are in [docs/benchmarks.md](docs/benchmarks.md). Each was run a few times on one machine, so read them as the size of an effect, not as exact figures; a caveat is printed on every chart.
+
+**The two engines.** Generation speed is about the same. Strata reaches the first token of a long prompt sooner; llama.cpp starts much faster.
+
+<img src="docs/img/bench-engines.svg" width="560" alt="Bar chart. Generation speed on a short input: llama.cpp 47.3, Strata 46.1 tokens per second. Time to the first token of a 10,926-token prompt: llama.cpp 17.5 s, Strata 13.9 s. Start until ready: llama.cpp 10 s, Strata 67 s.">
+
+**Reasoning effort.** `low` passed as many checks as `high` in about half the time. With reasoning off the answers came fastest and were wrong far more often.
+
+<img src="docs/img/bench-reasoning-effort.svg" width="560" alt="Bar chart. Code-analysis checks passed of 88: low 87, high 85, off 65. Mean time per task: low 19.2 s, high 33.9 s, off 7.5 s.">
+
+**MTP drafting.** Turning MTP on raised generation speed on all three prompts, most on code.
+
+<img src="docs/img/bench-mtp.svg" width="560" alt="Bar chart. Generation speed in tokens per second with MTP off and on: Korean explanation 41.2 and 47.3, Python code 44.7 and 59.6, English explanation 44.7 and 49.9.">
+
+**Strata's conversation cache and slots under real ARTEX use.** After the tuning that became this repository's defaults, most prompt tokens were reused from the cache and prompt processing took about 40% less time.
+
+<img src="docs/img/bench-artex-tuning.svg" width="560" alt="Bar chart. Before and after tuning under real ARTEX use: prompt tokens reused 37.8% and 80.9%; long prompts re-read by more than half, of 176: 117 and 21; total prompt-processing time 2,948 s and 1,773 s.">
+
+The charts are drawn from [bench/charts.json](bench/charts.json) by `python3 bench/make_charts.py`.
+
 ## Requirements
 
 | Item | Requirement |
@@ -305,7 +327,7 @@ strata/codex/ Codex profile, model catalog and tool bridge
 compat/       ARTEX bridge (compatibility proxy) shared by both configurations
 config/       defaults and examples for personal settings
 manifests/    pinned revisions and SHA-256 of downloaded and produced files
-bench/        benchmarks: speed, cache, reasoning effort
+bench/        benchmarks: speed, cache, reasoning effort; chart data and the script that draws docs/img/
 docs/         detailed documentation
 tests/        tests that run without the model
 AGENTS.md     instructions for an AI agent asked to install, start or connect this project

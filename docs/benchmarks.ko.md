@@ -54,6 +54,8 @@ Generation 속도에는 thinking token이 포함됩니다. 768 token 시험은 t
 
 ## Engine 비교 (LoRA 적용, MTP 끔, 1 slot, 64K, low)
 
+<img src="img/bench-engines.svg" width="560" alt="Bar chart. Generation speed on a short input: llama.cpp 47.3, Strata 46.1 tokens per second. Time to the first token of a 10,926-token prompt: llama.cpp 17.5 s, Strata 13.9 s. Start until ready: llama.cpp 10 s, Strata 67 s.">
+
 짧은 입력 79 token 3회, 장문 10,926 token 2회의 중앙값. 출력 384 token 고정, temperature 0, prompt cache 재사용 없음.
 
 | 구성 | 짧은 입력 생성 | 장문 첫 token | 장문 생성 | 시작~준비 |
@@ -68,6 +70,8 @@ Generation 속도에는 thinking token이 포함됩니다. 768 token 시험은 t
 - Merged output head를 쓰는 두 engine의 output head SHA-256은 같습니다(`c12b8ab3…`). JSON 추출, code 수정, tool 호출 3개 검사는 세 구성 모두 통과했습니다.
 
 ## Strata MTP (1 slot, prompt 3개 × 500 token, temperature 0)
+
+<img src="img/bench-mtp.svg" width="560" alt="Bar chart. Generation speed in tokens per second with MTP off and on: Korean explanation 41.2 and 47.3, Python code 44.7 and 59.6, English explanation 44.7 and 49.9.">
 
 | Prompt | MTP 끔 | MTP 켬 (2회) |
 |---|---|---|
@@ -97,6 +101,8 @@ Generation 속도에는 thinking token이 포함됩니다. 768 token 시험은 t
 
 ## Strata 실제 ARTEX 사용 log (engine log 집계)
 
+<img src="img/bench-artex-tuning.svg" width="560" alt="Bar chart. Before and after tuning under real ARTEX use: prompt tokens reused 37.8% and 80.9%; long prompts re-read by more than half, of 176: 117 and 21; total prompt-processing time 2,948 s and 1,773 s.">
+
 | | 오전: slot 1, MTP 끔, cache 2560 | 오후: slot 2, MTP 켬, cache 512 |
 |---|---|---|
 | Request 수 / prompt token 합 | 197 / 345만 | 217 / 345만 |
@@ -111,6 +117,8 @@ Generation 속도에는 thinking token이 포함됩니다. 768 token 시험은 t
 - Cache를 고친 뒤 slot 1개로 실제 ARTEX 작업을 돌린 기록은 없습니다.
 
 ## Reasoning effort low / high / 끔 (Strata, `bench/eval_effort.py`)
+
+<img src="img/bench-reasoning-effort.svg" width="560" alt="Bar chart. Code-analysis checks passed of 88: low 87, high 85, off 65. Mean time per task: low 19.2 s, high 33.9 s, off 7.5 s.">
 
 Code 분석 4과제와 tool 작업 3과제를 강도별 2회씩(총 42회). temperature 0.2, seed 813/814, request당 출력 4096. 정답은 code를 실행해 미리 계산한 값입니다.
 

@@ -1,0 +1,149 @@
+{
+  "_comment": "Numbers for the charts in docs/img/. Every value is taken from docs/benchmarks.md; `source` is the text it appears as there. Redraw with: python3 bench/make_charts.py",
+  "machine": "M3-series Mac, 36 GB RAM, other apps open",
+  "charts": [
+    {
+      "file": "bench-reasoning-effort.svg",
+      "title": "Reasoning effort: checks passed and time per task",
+      "subtitle": "Strata, code-analysis tasks, measured 2026-12-08",
+      "series": [
+        {"key": "focus", "label": "low (this repository's default)"},
+        {"key": "muted", "label": "other levels"}
+      ],
+      "panels": [
+        {
+          "label": "Code-analysis checks passed, of 88",
+          "max": 88,
+          "rows": [
+            {"label": "low", "bars": [{"series": "focus", "value": 87, "source": "87/88"}]},
+            {"label": "high", "bars": [{"series": "muted", "value": 85, "source": "85/88"}]},
+            {"label": "off", "bars": [{"series": "muted", "value": 65, "source": "65/88"}]}
+          ]
+        },
+        {
+          "label": "Mean time per task, seconds",
+          "max": 40,
+          "rows": [
+            {"label": "low", "bars": [{"series": "focus", "value": 19.2, "source": "19.2 s"}]},
+            {"label": "high", "bars": [{"series": "muted", "value": 33.9, "source": "33.9 s"}]},
+            {"label": "off", "bars": [{"series": "muted", "value": 7.5, "source": "7.5 s"}]}
+          ]
+        }
+      ],
+      "notes": [
+        "4 tasks, 2 runs per level (88 checks per level). Short code, tens of lines.",
+        "The gap between low and high is within noise for this sample."
+      ]
+    },
+    {
+      "file": "bench-mtp.svg",
+      "title": "MTP drafting: generation speed",
+      "subtitle": "Strata, 1 slot, tokens per second, measured 2026-12-08",
+      "series": [
+        {"key": "muted", "label": "MTP off"},
+        {"key": "focus", "label": "MTP on (this repository's default)"}
+      ],
+      "panels": [
+        {
+          "label": "Generation speed, tokens per second",
+          "max": 65,
+          "rows": [
+            {"label": "Korean explanation", "bars": [
+              {"series": "muted", "value": 41.2, "source": "41.2 tok/s"},
+              {"series": "focus", "mean_of": [46.7, 47.8], "source": "46.7 / 47.8"}]},
+            {"label": "Python code", "bars": [
+              {"series": "muted", "value": 44.7, "source": "| Python code | 44.7 |"},
+              {"series": "focus", "mean_of": [59.4, 59.8], "source": "59.4 / 59.8"}]},
+            {"label": "English explanation", "bars": [
+              {"series": "muted", "value": 44.7, "source": "| English explanation | 44.7 |"},
+              {"series": "focus", "mean_of": [48.9, 50.8], "source": "48.9 / 50.8"}]}
+          ]
+        }
+      ],
+      "notes": [
+        "500 output tokens per prompt, temperature 0.",
+        "MTP on is the mean of 2 runs; MTP off is 1 run."
+      ]
+    },
+    {
+      "file": "bench-artex-tuning.svg",
+      "title": "Strata under real ARTEX use, before and after tuning",
+      "subtitle": "Two periods of use, 3.45M prompt tokens each, measured 2026-12-08",
+      "series": [
+        {"key": "muted", "label": "Before: 1 slot, MTP off, cache floor 2560 (engine default)"},
+        {"key": "focus", "label": "After: 2 slots, MTP on, cache floor 512 (this repository's default)"}
+      ],
+      "legend_rows": true,
+      "panels": [
+        {
+          "label": "Prompt tokens reused from the conversation cache, %",
+          "max": 100,
+          "rows": [
+            {"label": "Before", "bars": [{"series": "muted", "value": 37.8, "source": "37.8%"}]},
+            {"label": "After", "bars": [{"series": "focus", "value": 80.9, "source": "80.9%"}]}
+          ]
+        },
+        {
+          "label": "Prompts of 8K tokens or more that were re-read by more than half, of 176",
+          "max": 176,
+          "rows": [
+            {"label": "Before", "bars": [{"series": "muted", "value": 117, "source": "| 117 | 21 |"}]},
+            {"label": "After", "bars": [{"series": "focus", "value": 21, "source": "| 117 | 21 |"}]}
+          ]
+        },
+        {
+          "label": "Total prompt-processing time, seconds",
+          "max": 3200,
+          "rows": [
+            {"label": "Before", "bars": [{"series": "muted", "value": 2948, "source": "2,948 s"}]},
+            {"label": "After", "bars": [{"series": "focus", "value": 1773, "source": "1,773 s"}]}
+          ]
+        }
+      ],
+      "notes": [
+        "Aggregated from the engine log. It was not confirmed that both periods",
+        "were the same ARTEX task; they are two periods with a similar token total."
+      ]
+    },
+    {
+      "file": "bench-engines.svg",
+      "title": "llama.cpp and Strata on the same model",
+      "subtitle": "Same model and LoRA, MTP off, 1 slot, 64K context, measured 2026-12-08",
+      "series": [
+        {"key": "s1", "label": "llama.cpp (LoRA adapter at runtime)"},
+        {"key": "s2", "label": "Strata (LoRA merged into the output head)"}
+      ],
+      "legend_rows": true,
+      "panels": [
+        {
+          "label": "Generation speed on a short input, tokens per second",
+          "max": 60,
+          "rows": [
+            {"label": "llama.cpp", "bars": [{"series": "s1", "value": 47.3, "source": "47.3 tok/s"}]},
+            {"label": "Strata", "bars": [{"series": "s2", "value": 46.1, "source": "46.1 tok/s"}]}
+          ]
+        },
+        {
+          "label": "Time to the first token of a 10,926-token prompt, seconds",
+          "max": 22,
+          "rows": [
+            {"label": "llama.cpp", "bars": [{"series": "s1", "value": 17.5, "source": "17.5 s"}]},
+            {"label": "Strata", "bars": [{"series": "s2", "value": 13.9, "source": "13.9 s"}]}
+          ]
+        },
+        {
+          "label": "Start until ready to answer, seconds",
+          "max": 80,
+          "rows": [
+            {"label": "llama.cpp", "bars": [{"series": "s1", "value": 10, "source": "| 10 s |"}]},
+            {"label": "Strata", "bars": [{"series": "s2", "value": 67, "source": "| 67 s |"}]}
+          ]
+        }
+      ],
+      "notes": [
+        "Medians of 3 runs (short input) and 2 runs (long input), no prompt-cache reuse.",
+        "With so few runs, differences of a few percent are not meaningful."
+      ]
+    }
+  ]
+}
